@@ -1,0 +1,8 @@
+Put your audio files here (recommended: .mp3).
+
+Then reference them in src/content.ts, e.g.
+  musicSrc: '/audio/gratitude.mp3'
+
+Notes:
+- Keep filenames simple (no spaces).
+- Vite will serve files under /public at the same URL path.
