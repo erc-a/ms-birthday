@@ -1,12 +1,12 @@
-import { motion, useInView } from 'framer-motion'
+import { AnimatePresence, motion, useInView } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createAmbientController } from './audio/ambient'
+import { TimeTravelIntro } from './components/TimeTravelIntro'
 import { createSlideMusicController } from './audio/slideMusic'
 import { AppBackground } from './components/AppBackground'
 import { AnimatedNumber } from './components/AnimatedNumber'
 import { FloatingHearts } from './components/FloatingHearts'
 import { GlassCard } from './components/GlassCard'
-import { PageDots } from './components/PageDots'
 import { PrimaryButton } from './components/PrimaryButton'
 import { Slide } from './components/Slide'
 import { SoftConfetti } from './components/SoftConfetti'
@@ -26,6 +26,7 @@ export function Experience() {
   const slideMusic = useMemo(() => createSlideMusicController(), [])
 
   const [started, setStarted] = useState(false)
+  const [showTimeTravel, setShowTimeTravel] = useState(false)
   const [amenClicked, setAmenClicked] = useState(false)
   const [inviteAccepted, setInviteAccepted] = useState(false)
 
@@ -80,7 +81,11 @@ export function Experience() {
     setMessageArmed(true)
   }, [messageInView])
 
-  const onStart = async () => {
+  const onStart = () => {
+    setShowTimeTravel(true)
+  }
+
+  const handleTimeTravelComplete = async () => {
     await audio.start()
     setStarted(true)
 
@@ -342,24 +347,11 @@ export function Experience() {
         </Slide>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: started ? 1 : 0, y: started ? 0 : 8 }}
-        transition={{ duration: 0.45, ease: 'easeInOut' }}
-        className={started ? '' : 'pointer-events-none'}
-      >
-        <PageDots
-          ids={sectionIds}
-          activeId={activeId}
-          onSelect={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
-        />
-      </motion.div>
-
       {/* 1. INTRO OVERLAY */}
       <motion.div
         initial={{ opacity: 1 }}
         animate={{ opacity: started ? 0 : 1 }}
-        transition={{ duration: 0.7, ease: 'easeInOut' }}
+        transition={{ duration: 1.2, ease: 'easeInOut' }}
         className={
           'fixed inset-0 z-50 flex items-center justify-center px-6 ' +
           (started ? 'pointer-events-none' : '')
@@ -378,7 +370,17 @@ export function Experience() {
           style={{ backgroundImage: 'url(/noise.svg)', backgroundSize: '180px 180px' }}
         />
 
-        <div className="relative w-full max-w-[420px]">
+        <AnimatePresence>
+          {showTimeTravel && (
+            <TimeTravelIntro onComplete={handleTimeTravelComplete} />
+          )}
+        </AnimatePresence>
+
+        <motion.div
+          animate={{ opacity: showTimeTravel ? 0 : 1, scale: showTimeTravel ? 0.95 : 1 }}
+          transition={{ duration: 0.6, ease: 'easeInOut' }}
+          className={`relative w-full max-w-[420px] ${showTimeTravel ? 'pointer-events-none' : ''}`}
+        >
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -419,7 +421,7 @@ export function Experience() {
               Sound will fade in softly.
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       </motion.div>
     </div>
   )
