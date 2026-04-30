@@ -53,7 +53,7 @@ export function TimeTravelIntro({ onComplete }: TimeTravelIntroProps) {
           transition={{ duration: 1, ease: "easeOut" }}
           className="font-display text-[56px] md:text-[72px] font-bold leading-none tracking-[-0.03em] text-white"
         >
-          1 Mei {year}
+          1 May {year}
         </motion.div>
         
         <motion.div
